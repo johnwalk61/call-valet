@@ -10,7 +10,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import spam.blocker.G
-import spam.blocker.R
+import com.walker.callvalet.R
 import spam.blocker.ui.setting.LabeledRow
 import spam.blocker.ui.widgets.DurationButton
 import spam.blocker.ui.widgets.GreyButton

@@ -31,7 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import spam.blocker.G
-import spam.blocker.R
+import com.walker.callvalet.R
 import spam.blocker.service.checker.IChecker
 import spam.blocker.ui.M
 import spam.blocker.ui.setting.api.ApiHeader

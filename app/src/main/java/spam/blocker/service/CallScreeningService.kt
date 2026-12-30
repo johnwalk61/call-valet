@@ -125,6 +125,52 @@ class CallScreeningService : CallScreeningService() {
         respondToCall(details, builder.build())
     }
 
+    // Call Valet "Assistant": let the call ring silently, then hand it to
+    // AM Call Assistant, which answers at once (delay 1s), plays a silent
+    // greeting and records the caller. Falls back to Reject when AMCA is
+    // missing, the greeting can't be prepared, or a call is ongoing
+    // (mirroring answerThenHangUp's in-call guard).
+    private fun assistantAnswer(r: ICheckResult, details: Details) {
+        logi("assistant answer via AM Call Assistant")
+
+        val ctx = this
+        if (Util.isInCall(ctx)) {
+            reject(details)
+            return
+        }
+        if (!AmcaBridge.isInstalled(ctx)) {
+            logi("AM Call Assistant not installed; rejecting instead")
+            reject(details)
+            return
+        }
+        val greetingUri = AmcaBridge.ensureSilentGreeting(ctx)
+        if (greetingUri == null) {
+            logi("silent greeting unavailable; rejecting instead")
+            reject(details)
+            return
+        }
+
+        // Clear any stale answer+hangup marker so CallStateReceiver can't
+        // race AMCA to answer this call and hang up after 1s.
+        spf.Temporary(ctx).apply {
+            lastCallToBlock = ""
+            lastCallTime = 0
+        }
+
+        // Let it ring silently in the background; AMCA answers it.
+        val builder = CallResponse.Builder().apply {
+            setSkipCallLog(false)
+            setSilenceCall(true)
+        }
+        respondToCall(details, builder.build())
+
+        // The per-rule/global "delay" config doubles as record duration
+        // (seconds) for Assistant; guard the hang-up default of 1s.
+        val configured = r.hangUpDelay(ctx)
+        val longestSec = if (configured >= 10) configured else 120
+        AmcaBridge.fireAssistantAnswer(ctx, greetingUri, longestSec)
+    }
+
     override fun onScreenCall(details: Details) {
         logi("onScreenCall() invoked by Android")
 
@@ -171,6 +217,7 @@ class CallScreeningService : CallScreeningService() {
             when (blockType) {
                 Def.BLOCK_TYPE_SILENCE -> silence(details)
                 Def.BLOCK_TYPE_ANSWER_AND_HANGUP -> answerThenHangUp(rawNumber, r, details)
+                Def.BLOCK_TYPE_ASSISTANT -> assistantAnswer(r, details)
                 else -> reject(details)
             }
         } else {

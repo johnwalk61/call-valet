@@ -24,9 +24,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
-import spam.blocker.BuildConfig
+import com.walker.callvalet.BuildConfig
 import spam.blocker.G
-import spam.blocker.R
+import com.walker.callvalet.R
 import spam.blocker.db.BotTable
 import spam.blocker.db.CallTable
 import spam.blocker.db.SmsTable

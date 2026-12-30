@@ -18,7 +18,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import spam.blocker.Events
 import spam.blocker.G
-import spam.blocker.R
+import com.walker.callvalet.R
 import spam.blocker.db.HistoryRecord
 import spam.blocker.db.SpamTable
 import spam.blocker.def.Def

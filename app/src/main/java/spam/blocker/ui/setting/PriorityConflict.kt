@@ -12,7 +12,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.unit.dp
 import spam.blocker.G
-import spam.blocker.R
+import com.walker.callvalet.R
 import spam.blocker.service.checker.Checker.Companion.defaultCallCheckers
 import spam.blocker.service.checker.Checker.Companion.defaultSmsCheckers
 import spam.blocker.service.checker.IChecker

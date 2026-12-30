@@ -5,7 +5,7 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import spam.blocker.G
-import spam.blocker.R
+import com.walker.callvalet.R
 import spam.blocker.ui.setting.LabeledRow
 import spam.blocker.ui.widgets.ColorPickerButton
 import spam.blocker.ui.widgets.FlowRowSpaced

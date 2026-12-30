@@ -7,9 +7,9 @@ import kotlinx.coroutines.Dispatchers.IO
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.launch
-import spam.blocker.BuildConfig
+import com.walker.callvalet.BuildConfig
 import spam.blocker.G
-import spam.blocker.R
+import com.walker.callvalet.R
 import spam.blocker.db.CallTable
 import spam.blocker.db.HistoryTable
 import spam.blocker.db.IApi

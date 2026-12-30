@@ -1,6 +1,7 @@
 package spam.blocker.ui.setting.regex
 
 import android.os.Build
+import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.material3.Text
@@ -15,12 +16,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.unit.sp
 import spam.blocker.G
-import spam.blocker.R
+import com.walker.callvalet.R
 import spam.blocker.db.Notification.CHANNEL_HIGH
 import spam.blocker.db.Notification.CHANNEL_LOW
 import spam.blocker.def.Def
 import spam.blocker.def.Def.ANDROID_12
 import spam.blocker.def.Def.DEFAULT_HANG_UP_DELAY
+import spam.blocker.service.AmcaBridge
 import spam.blocker.ui.LaunchedEffectOnlyOnChange
 import spam.blocker.ui.setting.LabeledRow
 import spam.blocker.ui.setting.SettingRow
@@ -357,6 +359,7 @@ object RegexMode {
                             { GreyIcon20(iconId = R.drawable.ic_call_blocked) },
                             { GreyIcon20(iconId = R.drawable.ic_call_miss) },
                             { GreyIcon20(iconId = R.drawable.ic_hang) },
+                            { GreyIcon20(iconId = R.drawable.ic_assistant) },
                         )
                     }
                     val blockTypeLabels = remember {
@@ -366,20 +369,24 @@ object RegexMode {
                                     label = label,
                                     leadingIcon = icons[index],
                                     onClick = {
-                                        val perms = when(index) {
-                                            // Answer-HangUp
-                                            2 -> listOf(
-                                                PermissionWrapper(Permission.phoneState),
-                                                PermissionWrapper(Permission.callLog),
-                                                PermissionWrapper(Permission.answerCalls)
-                                            )
+                                        if (index == Def.BLOCK_TYPE_ASSISTANT && !AmcaBridge.isInstalled(ctx)) {
+                                            Toast.makeText(ctx, R.string.assistant_amca_missing, Toast.LENGTH_LONG).show()
+                                        } else {
+                                            val perms = when(index) {
+                                                // Answer-HangUp
+                                                2 -> listOf(
+                                                    PermissionWrapper(Permission.phoneState),
+                                                    PermissionWrapper(Permission.callLog),
+                                                    PermissionWrapper(Permission.answerCalls)
+                                                )
 
-                                            // Reject/Silence, no permission needed
-                                            else -> listOf()
-                                        }
-                                        G.permissionChain.ask(ctx, perms) { granted ->
-                                            if (granted) {
-                                                state.blockType.intValue = index
+                                                // Reject/Silence/Assistant, no permission needed
+                                                else -> listOf()
+                                            }
+                                            G.permissionChain.ask(ctx, perms) { granted ->
+                                                if (granted) {
+                                                    state.blockType.intValue = index
+                                                }
                                             }
                                         }
                                     }
@@ -387,7 +394,7 @@ object RegexMode {
                             }
                     }
                     RowVCenterSpaced(4) {
-                        if (state.blockType.intValue == Def.BLOCK_TYPE_ANSWER_AND_HANGUP) {
+                        if (state.blockType.intValue == Def.BLOCK_TYPE_ANSWER_AND_HANGUP || state.blockType.intValue == Def.BLOCK_TYPE_ASSISTANT) {
                             val delay = retain {
                                 mutableIntStateOf(state.blockTypeConfig.value.toIntOrNull() ?: DEFAULT_HANG_UP_DELAY)
                             }

@@ -19,7 +19,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import kotlinx.coroutines.Dispatchers.IO
 import kotlinx.coroutines.launch
 import spam.blocker.G
-import spam.blocker.R
+import com.walker.callvalet.R
 import spam.blocker.def.Def.ANDROID_12
 import spam.blocker.service.CallScreeningService
 import spam.blocker.service.SmsReceiver

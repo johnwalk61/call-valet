@@ -26,7 +26,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
-import spam.blocker.R
+import com.walker.callvalet.R
 import spam.blocker.def.Def
 import spam.blocker.service.NotificationListenerService
 import spam.blocker.util.PermissionLauncher.launcherProtected

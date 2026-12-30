@@ -9,7 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.unit.dp
-import spam.blocker.R
+import com.walker.callvalet.R
 import spam.blocker.ui.M
 import spam.blocker.util.Lambda
 import spam.blocker.util.thenIf

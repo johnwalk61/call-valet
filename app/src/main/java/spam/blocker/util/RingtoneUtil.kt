@@ -4,7 +4,7 @@ import android.content.Context
 import android.media.RingtoneManager
 import android.net.Uri
 import android.provider.MediaStore
-import spam.blocker.R
+import com.walker.callvalet.R
 
 object RingtoneUtil {
     fun getCurrent(ctx: Context) : Uri {

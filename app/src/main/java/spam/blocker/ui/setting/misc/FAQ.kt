@@ -17,7 +17,7 @@ import androidx.core.net.toUri
 import androidx.core.text.HtmlCompat
 import kotlinx.coroutines.launch
 import spam.blocker.G
-import spam.blocker.R
+import com.walker.callvalet.R
 import spam.blocker.ui.widgets.BalloonWrapper
 import spam.blocker.ui.widgets.FlowRowSpaced
 import spam.blocker.ui.widgets.PopupDialog

@@ -2,7 +2,7 @@ package spam.blocker.ui.setting.regex
 
 import android.content.Context
 import androidx.compose.runtime.MutableState
-import spam.blocker.R
+import com.walker.callvalet.R
 import spam.blocker.db.RegexRule
 import spam.blocker.ui.widgets.FileChooser
 import spam.blocker.ui.widgets.IMenuItem

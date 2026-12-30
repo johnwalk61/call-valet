@@ -1,0 +1,51 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Call Valet assistant: robot head with headset and mic boom. -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,24 a3.5,3.5 0 1,1 0.1,0 Z" />
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:pathData="M54,27.5 L54,36" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M44,38 h20 a10,10 0 0,1 10,10 v14 a10,10 0 0,1 -10,10 h-20 a10,10 0 0,1 -10,-10 v-14 a10,10 0 0,1 10,-10 Z" />
+    <path
+        android:fillColor="#2B2A4A"
+        android:pathData="M47,52 a3.4,3.4 0 1,1 0.1,0 Z" />
+    <path
+        android:fillColor="#2B2A4A"
+        android:pathData="M61,52 a3.4,3.4 0 1,1 0.1,0 Z" />
+    <path
+        android:strokeColor="#2B2A4A"
+        android:strokeWidth="2.6"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M47,61 q7,5.5 14,0" />
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="4.5"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M31,56 a23,21 0 0,1 46,0" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M28,51 h6 a4,4 0 0,1 4,4 v8 a4,4 0 0,1 -4,4 h-6 a4,4 0 0,1 -4,-4 v-8 a4,4 0 0,1 4,-4 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M74,51 h6 a4,4 0 0,1 4,4 v8 a4,4 0 0,1 -4,4 h-6 a4,4 0 0,1 -4,-4 v-8 a4,4 0 0,1 4,-4 Z" />
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M76,68 q1,9 -7,12" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M65,77 a3.4,3.4 0 1,1 0.1,0 Z" />
+</vector>

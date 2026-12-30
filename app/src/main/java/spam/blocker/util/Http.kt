@@ -6,7 +6,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import spam.blocker.BuildConfig
+import com.walker.callvalet.BuildConfig
 import spam.blocker.service.bot.HTTP_GET
 import spam.blocker.service.bot.HTTP_POST
 import java.io.OutputStreamWriter

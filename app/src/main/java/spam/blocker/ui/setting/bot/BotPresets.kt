@@ -2,9 +2,9 @@ package spam.blocker.ui.setting.bot
 
 import android.content.Context
 import android.os.Build
-import spam.blocker.BuildConfig
+import com.walker.callvalet.BuildConfig
 import spam.blocker.G
-import spam.blocker.R
+import com.walker.callvalet.R
 import spam.blocker.db.Bot
 import spam.blocker.db.ImportDbReason
 import spam.blocker.db.NumberRegexTable

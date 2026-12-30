@@ -17,7 +17,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import spam.blocker.G
-import spam.blocker.R
+import com.walker.callvalet.R
 import spam.blocker.db.RegexRule
 import spam.blocker.def.Def
 import spam.blocker.def.Def.ForNumber
@@ -108,6 +108,7 @@ fun RegexCard(
                             0 -> GreyIcon20( iconId = R.drawable.ic_call_blocked )
                             1 -> GreyIcon20( iconId = R.drawable.ic_call_miss )
                             2 -> GreyIcon20(iconId = R.drawable.ic_hang)
+                            3 -> GreyIcon20(iconId = R.drawable.ic_assistant)
                         }
                     }
                     // [Call, SMS]

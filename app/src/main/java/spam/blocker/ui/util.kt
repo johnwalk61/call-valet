@@ -27,7 +27,7 @@ import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import spam.blocker.G
-import spam.blocker.R
+import com.walker.callvalet.R
 import spam.blocker.ui.widgets.ResIcon
 import spam.blocker.ui.widgets.RowVCenter
 import spam.blocker.util.Lambda

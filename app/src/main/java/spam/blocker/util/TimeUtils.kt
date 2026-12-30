@@ -6,7 +6,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import kotlinx.serialization.Serializable
 import spam.blocker.G
-import spam.blocker.R
+import com.walker.callvalet.R
 import java.text.SimpleDateFormat
 import java.time.Duration
 import java.time.Instant

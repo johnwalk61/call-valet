@@ -46,7 +46,7 @@ import com.google.i18n.phonenumbers.geocoding.PhoneNumberOfflineGeocoder
 import kotlinx.serialization.json.Json
 import org.json.JSONArray
 import org.json.JSONObject
-import spam.blocker.R
+import com.walker.callvalet.R
 import spam.blocker.def.Def
 import spam.blocker.def.Def.ANDROID_13
 import java.io.ByteArrayOutputStream

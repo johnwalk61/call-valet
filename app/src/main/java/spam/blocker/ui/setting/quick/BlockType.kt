@@ -1,5 +1,6 @@
 package spam.blocker.ui.setting.quick
 
+import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableIntState
@@ -10,9 +11,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.platform.LocalContext
 import spam.blocker.G
-import spam.blocker.R
+import com.walker.callvalet.R
 import spam.blocker.def.Def
 import spam.blocker.def.Def.DEFAULT_HANG_UP_DELAY
+import spam.blocker.service.AmcaBridge
 import spam.blocker.ui.setting.LabeledRow
 import spam.blocker.ui.widgets.Button
 import spam.blocker.ui.widgets.ComboBox
@@ -65,6 +67,7 @@ fun BlockType() {
             R.drawable.ic_call_blocked,
             R.drawable.ic_call_miss,
             R.drawable.ic_hang,
+            R.drawable.ic_assistant,
         )
         ctx.resources.getStringArray(R.array.block_type_list).mapIndexed { index, label ->
             LabelItem(
@@ -95,6 +98,17 @@ fun BlockType() {
                                 }
                             }
                         }
+
+                        3 -> { // Assistant (AM Call Assistant answers + records)
+                            if (AmcaBridge.isInstalled(ctx)) {
+                                if ((spf.delay.toIntOrNull() ?: 0) < 10) spf.delay = "120"
+                                spf.type = index
+                                selected.intValue = index
+                            } else {
+                                Toast.makeText(ctx, R.string.assistant_amca_missing, Toast.LENGTH_LONG).show()
+                                selected.intValue = spf.type
+                            }
+                        }
                     }
                 }
             )
@@ -110,7 +124,7 @@ fun BlockType() {
             val C = G.palette
             RowVCenterSpaced(4) {
 
-                if (selected.intValue == Def.BLOCK_TYPE_ANSWER_AND_HANGUP) {
+                if (selected.intValue == Def.BLOCK_TYPE_ANSWER_AND_HANGUP || selected.intValue == Def.BLOCK_TYPE_ASSISTANT) {
                     val delay = remember {
                         mutableIntStateOf(spf.delay.toIntOrNull() ?: DEFAULT_HANG_UP_DELAY)
                     }
@@ -153,6 +167,7 @@ fun BlockTypeSummary() {
             R.drawable.ic_call_blocked,
             R.drawable.ic_call_miss,
             R.drawable.ic_hang,
+            R.drawable.ic_assistant,
         )
     }
     val labels = remember {
@@ -168,7 +183,7 @@ fun BlockTypeSummary() {
 
                     GreyLabel(labels[selected])
 
-                    if (selected == Def.BLOCK_TYPE_ANSWER_AND_HANGUP) {
+                    if (selected == Def.BLOCK_TYPE_ANSWER_AND_HANGUP || selected == Def.BLOCK_TYPE_ASSISTANT) {
                         val delay = remember {
                             spf.delay.toIntOrNull() ?: DEFAULT_HANG_UP_DELAY
                         }

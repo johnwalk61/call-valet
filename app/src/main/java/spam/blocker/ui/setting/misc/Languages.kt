@@ -10,7 +10,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import spam.blocker.R
+import com.walker.callvalet.R
 import spam.blocker.def.Def.ANDROID_13
 import spam.blocker.ui.M
 import spam.blocker.ui.setting.LabeledRow

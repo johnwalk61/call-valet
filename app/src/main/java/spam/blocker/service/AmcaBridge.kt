@@ -1,0 +1,133 @@
+package spam.blocker.service
+
+import android.content.ClipData
+import android.content.ContentUris
+import android.content.ContentValues
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Bundle
+import android.provider.MediaStore
+import java.io.ByteArrayOutputStream
+import java.util.Base64
+
+/**
+ * Bridge to AM Call Assistant (com.adiraimaji.amcallassistant, Apache-2.0):
+ * fires its Locale "AM Answering Machine" one-shot action so it answers
+ * the ringing call at once, plays a silent greeting and records the
+ * caller. No AMCA code is copied here — only its public plugin protocol
+ * (com.twofortyfouram.locale.intent.action.FIRE_SETTING + FIELD_CONFIG
+ * v8 serialisation, see PluginContract in AMCA) is spoken.
+ */
+object AmcaBridge {
+
+    const val AMCA_PACKAGE = "com.adiraimaji.amcallassistant"
+
+    private const val ACTION_FIRE = "com.twofortyfouram.locale.intent.action.FIRE_SETTING"
+    private const val EXTRA_BUNDLE = "com.twofortyfouram.locale.intent.extra.BUNDLE"
+    private const val FIELD_CONFIG = "com.adiraimaji.amcallassistant.tasker.config"
+    private const val FIELD_BLURB = "com.twofortyfouram.locale.intent.extra.BLURB"
+
+    private const val SILENT_NAME = "callvalet-silent-greeting.wav"
+    private const val SILENT_RELATIVE_PATH = "Music/CallValet"
+
+    fun isInstalled(context: Context): Boolean =
+        runCatching { context.packageManager.getPackageInfo(AMCA_PACKAGE, 0) }.isSuccess
+
+    private fun escape(value: String): String =
+        value.replace("|", "%7C").replace("\n", "%0A").replace("\r", "")
+
+    /** AMCA PluginContract.Config.serialise() v8, kind=answer (one-shot). */
+    private fun answerConfig(delaySec: Int, longestSec: Int, audioPath: String): String = listOf(
+        "8",
+        "answer",
+        "0", // revert
+        "1", // mainOn (unused for answer kind)
+        "0", // answerOn (unused; one-shot is always on)
+        delaySec.toString(),
+        "default", // dnd -> app setting
+        longestSec.toString(),
+        escape(""), // greetingText
+        Base64.getEncoder().encodeToString("default".toByteArray(Charsets.UTF_8)), // voiceId
+        escape(audioPath),
+        escape(""), // callNumber
+        escape("message"), // callDuration
+        escape("wait"), // callBusy
+        "1000", // callDelayMs
+        escape("file"), // greetingKind
+        escape(""), // answerProfileId (custom fields above)
+        escape(""), // callProfileId
+        escape(""), // customGreetingId
+    ).joinToString("|")
+
+    /** 2 seconds of silence, 48 kHz mono 16-bit WAV (AMCA decodes to 48 kHz PCM). */
+    private fun silentWavBytes(): ByteArray {
+        val sampleRate = 48000
+        val seconds = 2
+        val dataSize = sampleRate * seconds * 2
+        val out = ByteArrayOutputStream(44 + dataSize)
+        fun w32(v: Int) {
+            out.write(v and 0xFF); out.write((v shr 8) and 0xFF)
+            out.write((v shr 16) and 0xFF); out.write((v shr 24) and 0xFF)
+        }
+        fun w16(v: Int) {
+            out.write(v and 0xFF); out.write((v shr 8) and 0xFF)
+        }
+        out.write(byteArrayOf('R'.code.toByte(), 'I'.code.toByte(), 'F'.code.toByte(), 'F'.code.toByte()))
+        w32(36 + dataSize)
+        out.write(byteArrayOf('W'.code.toByte(), 'A'.code.toByte(), 'V'.code.toByte(), 'E'.code.toByte()))
+        out.write(byteArrayOf('f'.code.toByte(), 'm'.code.toByte(), 't'.code.toByte(), ' '.code.toByte()))
+        w32(16); w16(1); w16(1); w32(sampleRate); w32(sampleRate * 2); w16(2); w16(16)
+        out.write(byteArrayOf('d'.code.toByte(), 'a'.code.toByte(), 't'.code.toByte(), 'a'.code.toByte()))
+        w32(dataSize)
+        out.write(ByteArray(dataSize))
+        return out.toByteArray()
+    }
+
+    /** Finds (or writes once via MediaStore) the silent greeting; returns its content URI. */
+    fun ensureSilentGreeting(context: Context): Uri? {
+        val collection = MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
+        runCatching {
+            context.contentResolver.query(
+                collection,
+                arrayOf(MediaStore.Audio.Media._ID),
+                "${MediaStore.Audio.Media.DISPLAY_NAME} = ?",
+                arrayOf(SILENT_NAME),
+                null,
+            )?.use { cursor ->
+                if (cursor.moveToFirst()) {
+                    return ContentUris.withAppendedId(collection, cursor.getLong(0))
+                }
+            }
+        }
+        val values = ContentValues().apply {
+            put(MediaStore.Audio.Media.DISPLAY_NAME, SILENT_NAME)
+            put(MediaStore.Audio.Media.MIME_TYPE, "audio/x-wav")
+            put(MediaStore.Audio.Media.RELATIVE_PATH, SILENT_RELATIVE_PATH)
+            put(MediaStore.Audio.Media.IS_PENDING, 1)
+        }
+        val uri = runCatching { context.contentResolver.insert(collection, values) }.getOrNull() ?: return null
+        return runCatching {
+            context.contentResolver.openOutputStream(uri)?.use { it.write(silentWavBytes()) }
+            val done = ContentValues().apply { put(MediaStore.Audio.Media.IS_PENDING, 0) }
+            context.contentResolver.update(uri, done, null, null)
+            uri
+        }.getOrNull()
+    }
+
+    /** Fires AMCA's one-shot answering action: answer now, silent greeting, record up to longestSec. */
+    fun fireAssistantAnswer(context: Context, greetingUri: Uri, longestSec: Int) {
+        val bundle = Bundle().apply {
+            putString(FIELD_CONFIG, answerConfig(delaySec = 1, longestSec = longestSec, audioPath = greetingUri.toString()))
+            putString(FIELD_BLURB, "Call Valet assistant")
+        }
+        val intent = Intent(ACTION_FIRE).apply {
+            setPackage(AMCA_PACKAGE)
+            putExtra(EXTRA_BUNDLE, bundle)
+            data = greetingUri
+            clipData = ClipData.newUri(context.contentResolver, "Call Valet silent greeting", greetingUri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        context.sendBroadcast(intent)
+    }
+}

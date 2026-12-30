@@ -13,7 +13,7 @@ import androidx.core.database.getIntOrNull
 import androidx.core.database.getStringOrNull
 import kotlinx.serialization.Serializable
 import spam.blocker.G
-import spam.blocker.R
+import com.walker.callvalet.R
 import spam.blocker.db.Db.Companion.COLUMN_CHANNEL_ID
 import spam.blocker.db.Db.Companion.COLUMN_GROUP
 import spam.blocker.db.Db.Companion.COLUMN_ICON

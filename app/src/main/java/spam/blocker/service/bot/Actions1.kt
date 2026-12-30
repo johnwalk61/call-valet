@@ -22,7 +22,7 @@ import kotlinx.serialization.Serializable
 import org.json.JSONObject
 import spam.blocker.Events
 import spam.blocker.G
-import spam.blocker.R
+import com.walker.callvalet.R
 import spam.blocker.config.Category
 import spam.blocker.config.CategorySelection
 import spam.blocker.config.Configs

@@ -33,7 +33,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import sh.calvin.reorderable.ReorderableColumn
 import spam.blocker.G
-import spam.blocker.R
+import com.walker.callvalet.R
 import spam.blocker.db.CallTable
 import spam.blocker.db.NumberRegexTable
 import spam.blocker.db.SmsTable

@@ -17,6 +17,8 @@ object Def {
     const val BLOCK_TYPE_REJECT = 0
     const val BLOCK_TYPE_SILENCE = 1
     const val BLOCK_TYPE_ANSWER_AND_HANGUP = 2
+    // Call Valet: let AM Call Assistant answer silently and record (see AmcaBridge)
+    const val BLOCK_TYPE_ASSISTANT = 3
 
 //    const val DEF_SPAM_IMPORTANCE = NotificationManager.IMPORTANCE_LOW
     const val DEF_SPAM_CHANNEL = CHANNEL_LOW

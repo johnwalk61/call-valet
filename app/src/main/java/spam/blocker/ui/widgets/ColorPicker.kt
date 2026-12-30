@@ -59,7 +59,7 @@ import androidx.core.graphics.createBitmap
 import androidx.core.graphics.toRect
 import kotlinx.coroutines.launch
 import spam.blocker.G
-import spam.blocker.R
+import com.walker.callvalet.R
 import spam.blocker.ui.M
 import spam.blocker.ui.contrastColor
 import spam.blocker.ui.parseColorString

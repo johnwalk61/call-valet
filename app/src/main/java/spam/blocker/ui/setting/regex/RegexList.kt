@@ -36,7 +36,7 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.CoroutineScope
 import spam.blocker.Events
 import spam.blocker.G
-import spam.blocker.R
+import com.walker.callvalet.R
 import spam.blocker.db.RegexRule
 import spam.blocker.db.ruleTableForType
 import spam.blocker.def.Def.ForNumber

@@ -69,7 +69,9 @@
         <item>Reject</item>
         <item>Silence</item>
         <item>Hang Up</item>
+        <item>Assistant</item>
     </string-array>
+    <string name="assistant_amca_missing">Install AM Call Assistant first</string>
     <string name="help_block_type">
         <![CDATA[
         - <title><b>Reject</b></title>: <br>
@@ -88,6 +90,9 @@
         <br>
         <warn>Note</warn> The lockscreen can be turned on for a short while,
         you might also hear a call end tone(some phones offer an option to mute this sound). <br>
+        <br>
+        - <title><b>Assistant</b></title>: <br>
+        AM Call Assistant answers silently and records the caller (needs AM Call Assistant installed).<br>
         <br>
         - The <b>delay</b>: <br>
         &emsp; By default, there is a 1-second delay before the call is hung up,

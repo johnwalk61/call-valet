@@ -27,7 +27,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import sh.calvin.reorderable.ReorderableColumn
 import spam.blocker.G
-import spam.blocker.R
+import com.walker.callvalet.R
 import spam.blocker.def.Def
 import spam.blocker.def.Def.ANDROID_12
 import spam.blocker.service.checker.ByRegexRule

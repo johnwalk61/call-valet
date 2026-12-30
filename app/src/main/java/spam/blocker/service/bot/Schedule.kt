@@ -15,7 +15,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.serialization.PolymorphicSerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import spam.blocker.R
+import com.walker.callvalet.R
 import spam.blocker.ui.M
 import spam.blocker.ui.widgets.GreyIcon16
 import spam.blocker.ui.widgets.HourMinInput

@@ -3,7 +3,7 @@ package spam.blocker.ui.setting.regex
 import android.content.Context
 import android.os.Build
 import spam.blocker.G
-import spam.blocker.R
+import com.walker.callvalet.R
 import spam.blocker.db.Notification
 import spam.blocker.db.RegexRule
 import spam.blocker.def.Def

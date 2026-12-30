@@ -1,9 +1,9 @@
 package spam.blocker.ui.setting.api
 
 import android.content.Context
-import spam.blocker.BuildConfig
+import com.walker.callvalet.BuildConfig
 import spam.blocker.G
-import spam.blocker.R
+import com.walker.callvalet.R
 import spam.blocker.db.AutoReportTypes
 import spam.blocker.db.ContentRegexTable
 import spam.blocker.db.ImportDbReason

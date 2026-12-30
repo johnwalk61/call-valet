@@ -5,7 +5,7 @@ import android.service.quicksettings.Tile.STATE_INACTIVE
 import android.service.quicksettings.TileService
 import androidx.compose.runtime.MutableState
 import spam.blocker.G
-import spam.blocker.R
+import com.walker.callvalet.R
 import spam.blocker.db.BotTable
 import spam.blocker.service.bot.QuickTile
 import spam.blocker.util.spf

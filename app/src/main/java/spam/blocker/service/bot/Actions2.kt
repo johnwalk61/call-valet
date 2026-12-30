@@ -17,7 +17,7 @@ import kotlinx.serialization.Serializable
 import org.json.JSONObject
 import spam.blocker.Events
 import spam.blocker.G
-import spam.blocker.R
+import com.walker.callvalet.R
 import spam.blocker.db.ImportDbReason
 import spam.blocker.db.RegexRule
 import spam.blocker.db.RegexTable

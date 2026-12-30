@@ -10,7 +10,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.ui.platform.LocalContext
-import spam.blocker.R
+import com.walker.callvalet.R
 import spam.blocker.util.RingtoneUtil
 
 @Composable

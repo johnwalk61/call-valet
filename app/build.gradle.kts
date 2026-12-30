@@ -24,14 +24,14 @@ android {
             keyAlias = System.getenv("ANDROID_KEY_ALIAS")
         }
     }
-    namespace = "spam.blocker"
+    namespace = "com.walker.callvalet"
     compileSdk = 37
 
     defaultConfig {
         minSdk = 29
         targetSdk = 36
-        versionCode = 521
-        versionName = "5.21"
+        versionCode = 1
+        versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -40,11 +40,11 @@ android {
     productFlavors {
         create("fdroid") {
             dimension = "market"
-            applicationId = "spam.blocker"
+            applicationId = "com.walker.callvalet"
         }
         create("googleplay") {
             dimension = "market"
-            applicationId = "spam.blocker.googleplay"
+            applicationId = "com.walker.callvalet"
         }
     }
 
