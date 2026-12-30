@@ -1,5 +1,7 @@
 package spam.blocker.ui.setting.quick
 
+import android.content.Intent
+import android.net.Uri
 import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -23,7 +25,10 @@ import spam.blocker.ui.widgets.GreyIcon20
 import spam.blocker.ui.widgets.GreyLabel
 import spam.blocker.ui.widgets.LabelItem
 import spam.blocker.ui.widgets.NumberInputBox
+import spam.blocker.ui.widgets.FileChooser
+import spam.blocker.ui.widgets.InitFile
 import spam.blocker.ui.widgets.PopupDialog
+import spam.blocker.ui.widgets.StrInputBox
 import spam.blocker.ui.widgets.RowVCenterSpaced
 import spam.blocker.ui.widgets.Str
 import spam.blocker.ui.widgets.StrokeButton
@@ -150,6 +155,81 @@ fun BlockType() {
             }
         }
     )
+
+    if (selected.intValue == Def.BLOCK_TYPE_ASSISTANT) {
+        val greetingMode = remember { mutableIntStateOf(spf.assistantGreetingMode) }
+        val greetingText = remember { mutableStateOf(spf.assistantGreetingText) }
+        val greetingUri = remember { mutableStateOf(spf.assistantGreetingUri) }
+        val greetingOptions = remember {
+            ctx.resources.getStringArray(R.array.assistant_greeting_list).mapIndexed { index, label ->
+                LabelItem(
+                    label = label,
+                    onClick = {
+                        greetingMode.intValue = index
+                        spf.assistantGreetingMode = index
+                    }
+                )
+            }
+        }
+
+        val textPopup = rememberSaveable { mutableStateOf(false) }
+        if (textPopup.value) {
+            PopupDialog(
+                trigger = textPopup,
+                content = {
+                    StrInputBox(
+                        text = greetingText.value,
+                        onValueChange = {
+                            greetingText.value = it
+                            spf.assistantGreetingText = it
+                        },
+                        placeholder = { GreyLabel(Str(R.string.assistant_greeting_hint)) },
+                    )
+                }
+            )
+        }
+
+        LabeledRow(
+            R.string.assistant_greeting,
+            content = {
+                val C = G.palette
+                RowVCenterSpaced(4) {
+                    if (greetingMode.intValue == 1) {
+                        StrokeButton(
+                            label = greetingText.value.ifBlank { Str(R.string.assistant_greeting_set_message) },
+                            color = C.textGrey,
+                        ) {
+                            textPopup.value = true
+                        }
+                    } else if (greetingMode.intValue == 2) {
+                        val fileLabel = greetingUri.value
+                            .takeIf { it.isNotBlank() }
+                            ?.let { runCatching { Uri.parse(it).lastPathSegment }.getOrNull() }
+                            ?: Str(R.string.assistant_greeting_choose_file)
+                        StrokeButton(
+                            label = fileLabel,
+                            color = C.textGrey,
+                        ) {
+                            FileChooser.popupRead(
+                                InitFile(filename = "greeting", mimeType = arrayOf("audio/*")),
+                            ) { uri ->
+                                uri?.let {
+                                    runCatching {
+                                        ctx.contentResolver.takePersistableUriPermission(
+                                            it, Intent.FLAG_GRANT_READ_URI_PERMISSION
+                                        )
+                                    }
+                                    greetingUri.value = it.toString()
+                                    spf.assistantGreetingUri = it.toString()
+                                }
+                            }
+                        }
+                    }
+                    ComboBox(greetingOptions, greetingMode.intValue)
+                }
+            }
+        )
+    }
 }
 
 @Composable

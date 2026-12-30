@@ -143,11 +143,38 @@ class CallScreeningService : CallScreeningService() {
             reject(details)
             return
         }
-        val greetingUri = AmcaBridge.ensureSilentGreeting(ctx)
-        if (greetingUri == null) {
-            logi("silent greeting unavailable; rejecting instead")
-            reject(details)
-            return
+        // Resolve the configured greeting (silent / spoken text / audio
+        // file), falling back to the silent greeting.
+        val bt = spf.BlockType(ctx)
+        var greetingKind = "file"
+        var greetingText = ""
+        var audioPath = ""
+        var grantUri: Uri? = null
+        when (bt.assistantGreetingMode) {
+            1 -> {
+                val text = bt.assistantGreetingText.trim()
+                if (text.isNotEmpty()) {
+                    greetingKind = "text"
+                    greetingText = text
+                }
+            }
+            2 -> {
+                val uri = runCatching { Uri.parse(bt.assistantGreetingUri) }.getOrNull()
+                if (uri != null && bt.assistantGreetingUri.isNotBlank()) {
+                    audioPath = uri.toString()
+                    grantUri = uri
+                }
+            }
+        }
+        if (greetingKind == "file" && audioPath.isEmpty()) {
+            val silentUri = AmcaBridge.ensureSilentGreeting(ctx)
+            if (silentUri == null) {
+                logi("silent greeting unavailable; rejecting instead")
+                reject(details)
+                return
+            }
+            audioPath = silentUri.toString()
+            grantUri = silentUri
         }
 
         // Clear any stale answer+hangup marker so CallStateReceiver can't
@@ -168,7 +195,7 @@ class CallScreeningService : CallScreeningService() {
         // (seconds) for Assistant; guard the hang-up default of 1s.
         val configured = r.hangUpDelay(ctx)
         val longestSec = if (configured >= 10) configured else 120
-        AmcaBridge.fireAssistantAnswer(ctx, greetingUri, longestSec)
+        AmcaBridge.fireAssistantAnswer(ctx, longestSec, greetingKind, greetingText, audioPath, grantUri)
     }
 
     override fun onScreenCall(details: Details) {

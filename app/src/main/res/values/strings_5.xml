@@ -72,6 +72,15 @@
         <item>Assistant</item>
     </string-array>
     <string name="assistant_amca_missing">Install AM Call Assistant first</string>
+    <string-array name="assistant_greeting_list">
+        <item>Silent</item>
+        <item>Spoken message</item>
+        <item>Audio file</item>
+    </string-array>
+    <string name="assistant_greeting">Assistant greeting</string>
+    <string name="assistant_greeting_hint">Message the caller hears</string>
+    <string name="assistant_greeting_choose_file">Choose audio file</string>
+    <string name="assistant_greeting_set_message">Set message</string>
     <string name="help_block_type">
         <![CDATA[
         - <title><b>Reject</b></title>: <br>

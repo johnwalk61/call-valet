@@ -189,5 +189,7 @@
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
         </intent>
+        <!-- Assistant block type checks AM Call Assistant is installed -->
+        <package android:name="com.adiraimaji.amcallassistant" />
     </queries>
 </manifest>

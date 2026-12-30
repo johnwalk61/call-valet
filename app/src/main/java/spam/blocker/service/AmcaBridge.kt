@@ -38,7 +38,13 @@ object AmcaBridge {
         value.replace("|", "%7C").replace("\n", "%0A").replace("\r", "")
 
     /** AMCA PluginContract.Config.serialise() v8, kind=answer (one-shot). */
-    private fun answerConfig(delaySec: Int, longestSec: Int, audioPath: String): String = listOf(
+    private fun answerConfig(
+        delaySec: Int,
+        longestSec: Int,
+        greetingKind: String,
+        greetingText: String,
+        audioPath: String,
+    ): String = listOf(
         "8",
         "answer",
         "0", // revert
@@ -47,14 +53,14 @@ object AmcaBridge {
         delaySec.toString(),
         "default", // dnd -> app setting
         longestSec.toString(),
-        escape(""), // greetingText
+        escape(greetingText),
         Base64.getEncoder().encodeToString("default".toByteArray(Charsets.UTF_8)), // voiceId
         escape(audioPath),
         escape(""), // callNumber
         escape("message"), // callDuration
         escape("wait"), // callBusy
         "1000", // callDelayMs
-        escape("file"), // greetingKind
+        escape(greetingKind),
         escape(""), // answerProfileId (custom fields above)
         escape(""), // callProfileId
         escape(""), // customGreetingId
@@ -115,18 +121,41 @@ object AmcaBridge {
         }.getOrNull()
     }
 
-    /** Fires AMCA's one-shot answering action: answer now, silent greeting, record up to longestSec. */
-    fun fireAssistantAnswer(context: Context, greetingUri: Uri, longestSec: Int) {
+    /**
+     * Fires AMCA's one-shot answering action: answer now (delay 1s), play
+     * the greeting (silent file / spoken text / audio file), record up
+     * to longestSec. [grantUri] (file greetings) is attached to the
+     * intent so AMCA can read it.
+     */
+    fun fireAssistantAnswer(
+        context: Context,
+        longestSec: Int,
+        greetingKind: String,
+        greetingText: String,
+        audioPath: String,
+        grantUri: Uri?,
+    ) {
         val bundle = Bundle().apply {
-            putString(FIELD_CONFIG, answerConfig(delaySec = 1, longestSec = longestSec, audioPath = greetingUri.toString()))
+            putString(
+                FIELD_CONFIG,
+                answerConfig(
+                    delaySec = 1,
+                    longestSec = longestSec,
+                    greetingKind = greetingKind,
+                    greetingText = greetingText,
+                    audioPath = audioPath,
+                )
+            )
             putString(FIELD_BLURB, "Call Valet assistant")
         }
         val intent = Intent(ACTION_FIRE).apply {
             setPackage(AMCA_PACKAGE)
             putExtra(EXTRA_BUNDLE, bundle)
-            data = greetingUri
-            clipData = ClipData.newUri(context.contentResolver, "Call Valet silent greeting", greetingUri)
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            if (grantUri != null) {
+                data = grantUri
+                clipData = ClipData.newUri(context.contentResolver, "Call Valet greeting", grantUri)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
         }
         context.sendBroadcast(intent)
     }

@@ -362,6 +362,10 @@ class spf { // for namespace only
     class BlockType(ctx: Context) : SharedPref(ctx) {
         var type by int("block_type", Def.DEF_BLOCK_TYPE)
         var delay by str("block_type_config")
+        // Assistant greeting: 0 = silent, 1 = spoken text, 2 = audio file
+        var assistantGreetingMode by int("assistant_greeting_mode", 0)
+        var assistantGreetingText by str("assistant_greeting_text")
+        var assistantGreetingUri by str("assistant_greeting_uri")
     }
 
     class Notification(ctx: Context) : SharedPref(ctx) {
