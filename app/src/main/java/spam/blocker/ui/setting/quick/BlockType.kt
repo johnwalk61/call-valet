@@ -1,6 +1,7 @@
 package spam.blocker.ui.setting.quick
 
 import android.content.Intent
+import android.provider.Settings
 import android.net.Uri
 import android.widget.Toast
 import androidx.compose.runtime.Composable
@@ -226,6 +227,37 @@ fun BlockType() {
                         }
                     }
                     ComboBox(greetingOptions, greetingMode.intValue)
+                }
+            }
+        )
+
+        // Android sandboxes AMCA's prefs/channels, so Call Valet can't flip
+        // its switches directly — these buttons open AMCA's exact settings.
+        LabeledRow(
+            R.string.assistant_amca_title,
+            content = {
+                val C = G.palette
+                RowVCenterSpaced(4) {
+                    StrokeButton(
+                        label = Str(R.string.assistant_amca_notifications_btn),
+                        color = C.textGrey,
+                    ) {
+                        runCatching {
+                            ctx.startActivity(
+                                Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                                    .putExtra(Settings.EXTRA_APP_PACKAGE, AmcaBridge.AMCA_PACKAGE)
+                                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            )
+                        }
+                    }
+                    StrokeButton(
+                        label = Str(R.string.assistant_amca_open_btn),
+                        color = C.textGrey,
+                    ) {
+                        ctx.packageManager.getLaunchIntentForPackage(AmcaBridge.AMCA_PACKAGE)?.let {
+                            runCatching { ctx.startActivity(it) }
+                        }
+                    }
                 }
             }
         )

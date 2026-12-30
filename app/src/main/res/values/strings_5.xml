@@ -81,6 +81,9 @@
     <string name="assistant_greeting_hint">Message the caller hears</string>
     <string name="assistant_greeting_choose_file">Choose audio file</string>
     <string name="assistant_greeting_set_message">Set message</string>
+    <string name="assistant_amca_title">AM Call Assistant</string>
+    <string name="assistant_amca_notifications_btn">Notifications</string>
+    <string name="assistant_amca_open_btn">Open</string>
     <string name="check_for_updates">Check for updates</string>
     <string name="update_checking">Checking…</string>
     <string name="update_available">Update available</string>
