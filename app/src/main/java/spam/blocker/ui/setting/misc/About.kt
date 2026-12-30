@@ -2,6 +2,9 @@
 
 package spam.blocker.ui.setting.misc
 
+import android.content.Intent
+import android.net.Uri
+import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,8 +15,11 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,7 +40,9 @@ import spam.blocker.ui.widgets.MIME_TEXT
 import spam.blocker.ui.widgets.PopupDialog
 import spam.blocker.ui.widgets.Str
 import spam.blocker.ui.widgets.StrokeButton
+import kotlinx.coroutines.launch
 import spam.blocker.util.FileUtils.writeDataToUri
+import spam.blocker.util.UpdateCheck
 
 const val REPO = "https://github.com/johnwalk61/call-valet"
 const val UPSTREAM_REPO = "https://github.com/aj3423/SpamBlocker"
@@ -103,6 +111,80 @@ fun About() {
                             "Assistant answering/recording by <a href=\"$AMCA_REPO\">AM Call Assistant</a> (Apache-2.0) when installed."
 
                 HtmlText(html = msg)
+
+                val scope = rememberCoroutineScope()
+                var checking by remember { mutableStateOf(false) }
+                var downloading by remember { mutableStateOf(false) }
+                var updateInfo by remember { mutableStateOf<UpdateCheck.Info?>(null) }
+                val updatePopup = rememberSaveable { mutableStateOf(false) }
+
+                StrokeButton(
+                    label = if (checking) Str(R.string.update_checking) else Str(R.string.check_for_updates),
+                    color = C.infoBlue,
+                    enabled = !checking,
+                ) {
+                    checking = true
+                    scope.launch {
+                        val info = UpdateCheck.fetchLatest()
+                        checking = false
+                        if (info != null && UpdateCheck.isNewer(info.version)) {
+                            updateInfo = info
+                            updatePopup.value = true
+                        } else if (info != null) {
+                            Toast.makeText(ctx, R.string.update_latest, Toast.LENGTH_SHORT).show()
+                        } else {
+                            Toast.makeText(ctx, R.string.update_failed, Toast.LENGTH_LONG).show()
+                        }
+                    }
+                }
+
+                if (updatePopup.value) {
+                    val info = updateInfo
+                    if (info != null) {
+                        PopupDialog(
+                            trigger = updatePopup,
+                            content = {
+                                Text(
+                                    text = "${Str(R.string.update_available)}: v${info.version}",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    modifier = Modifier.align(Alignment.CenterHorizontally),
+                                )
+                                HtmlText(html = info.notes.replace("\n", "<br>"))
+                                StrokeButton(
+                                    label = if (downloading) Str(R.string.update_downloading)
+                                    else Str(R.string.update_install),
+                                    color = C.infoBlue,
+                                    enabled = !downloading,
+                                ) {
+                                    downloading = true
+                                    scope.launch {
+                                        val apk = UpdateCheck.download(ctx, info.apkUrl)
+                                        downloading = false
+                                        if (apk != null) {
+                                            updatePopup.value = false
+                                            runCatching {
+                                                if (!ctx.packageManager.canRequestPackageInstalls()) {
+                                                    ctx.startActivity(
+                                                        Intent(
+                                                            android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                                            Uri.parse("package:${ctx.packageName}"),
+                                                        ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                                    )
+                                                } else {
+                                                    ctx.startActivity(UpdateCheck.installIntent(ctx, apk))
+                                                }
+                                            }.onFailure {
+                                                Toast.makeText(ctx, R.string.update_failed, Toast.LENGTH_LONG).show()
+                                            }
+                                        } else {
+                                            Toast.makeText(ctx, R.string.update_failed, Toast.LENGTH_LONG).show()
+                                        }
+                                    }
+                                }
+                            }
+                        )
+                    }
+                }
             }
         )
     }

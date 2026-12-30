@@ -93,14 +93,15 @@ fun HistoryCard(
     val ctx = LocalContext.current
     OutlineCard(
         modifier = M.animateContentSize(),
-        borderColor = if (selected) C.infoBlue else C.background.slightDiff()
+        containerBg = C.background.slightDiff(0.10f),
+        borderColor = if (selected) C.infoBlue else C.background.slightDiff(0.30f)
     ) {
         Box(
             modifier = M
                 .wrapContentSize()
         ) {
             Column(
-                modifier = modifier.padding(8.dp)
+                modifier = modifier.padding(horizontal = 14.dp, vertical = 10.dp)
             ) {
                 val r = remember(record.result, record.reason) { parseCheckResultFromDb(ctx, record.result, record.reason) }
                 var contact by remember(record.peer) { mutableStateOf<ContactInfo?>(null) }
@@ -120,9 +121,10 @@ fun HistoryCard(
                     if (avatar != null) {
                         ComposeImage(avatar.asImageBitmap(), "", modifier = modifier)
                     } else {
-                        // Use the hash code as color
+                        // Hash color, muted toward slate so placeholders stay calm
                         val toHash = contact?.name ?: record.peer
-                        val color = Color(toHash.hashCode().toLong() or 0xff808080/* for higher contrast */)
+                        val raw = Color(toHash.hashCode().toLong() or 0xff808080/* for higher contrast */)
+                        val color = androidx.compose.ui.graphics.lerp(raw, Color(0xFF8A939E), 0.45f)
                         ResImage(R.drawable.ic_contact_circle, color = color, modifier = modifier)
                     }
                 }
@@ -188,7 +190,8 @@ fun HistoryCard(
                             Text(
                                 text = t,
                                 color = if (record.isBlocked()) C.error else C.success,
-                                fontSize = 18.sp,
+                                fontSize = 17.sp,
+                                fontWeight = FontWeight.SemiBold,
                                 modifier = M.weight(1f)
                             )
 

@@ -94,14 +94,14 @@ fun ExtraInfoWithDivider(text: AnnotatedString, maxLines: Int) {
         Column {
             HorizontalDivider(
                 thickness = 0.5.dp,
-                color = C.disabled,
+                color = C.textGrey.copy(alpha = 0.25f),
                 modifier = M.padding(top = 4.dp, bottom = 4.dp)
             )
             Text(
                 text = text,
                 color = C.textGrey,
-                fontSize = 16.sp,
-                lineHeight = 18.sp,
+                fontSize = 15.sp,
+                lineHeight = 21.sp,
                 overflow = TextOverflow.Ellipsis,
                 maxLines = maxLines
             )
