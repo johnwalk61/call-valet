@@ -25,6 +25,10 @@ import spam.blocker.ui.theme.DarkOrange
 import spam.blocker.ui.theme.Emerald
 import spam.blocker.ui.theme.LightMagenta
 import spam.blocker.ui.theme.MayaBlue
+import spam.blocker.ui.theme.Midnight
+import spam.blocker.ui.theme.SilverLight
+import spam.blocker.ui.theme.SkySoft
+import spam.blocker.ui.theme.TealSoft
 import spam.blocker.ui.theme.Salmon
 import spam.blocker.ui.theme.SilverGrey
 import spam.blocker.ui.theme.SkyBlue
@@ -156,8 +160,8 @@ class spf { // for namespace only
             return d
         }
 
-        var textGrey by color("text", SilverGrey, R.string.normal_text)
-        var infoBlue by color("info", SkyBlue, R.string.info_feature)
+        var textGrey by color("text", SilverLight, R.string.normal_text)
+        var infoBlue by color("info", SkySoft, R.string.info_feature)
         var warning by color("warning", DarkOrange, R.string.warning)
         var success by color("success", Emerald, R.string.success_allow)
         var error by color("error", Salmon, R.string.error_block)
@@ -165,10 +169,10 @@ class spf { // for namespace only
         var priority by color("priority", LightMagenta, R.string.priority)
         var regexFlags by color("regexFlags", Color.Magenta, R.string.regex_flags)
 
-        var teal200 by color("enabled", Teal200, R.string.enable)
+        var teal200 by color("enabled", TealSoft, R.string.enable)
         var disabled by color("disabled", ColdGrey, R.string.disable)
 
-        var background by color("background", Black1E1E1E, R.string.background)
+        var background by color("background", Midnight, R.string.background)
     }
 
     class Temporary(ctx: Context) : SharedPref(ctx) {

@@ -26,7 +26,7 @@ fun OutlineCard(
             containerColor = containerBg,
         ),
         border = BorderStroke(width = borderWidth.dp, color = borderColor),
-        shape = RoundedCornerShape(6.dp),
+        shape = RoundedCornerShape(14.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {
         content()

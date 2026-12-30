@@ -106,7 +106,7 @@ import spam.blocker.util.Lambda
 import spam.blocker.util.Util.isFreshInstall
 import spam.blocker.util.spf
 
-const val SettingRowMinHeight = 40
+const val SettingRowMinHeight = 48
 
 @Composable
 fun SettingScreen() {
@@ -436,7 +436,7 @@ fun SettingLabel(
         maxLines = 1,
         fontSize = 16.sp,
         fontWeight = FontWeight.Medium,
-        color = color ?: G.palette.infoBlue,
+        color = color ?: G.palette.textGrey,
     )
 }
 

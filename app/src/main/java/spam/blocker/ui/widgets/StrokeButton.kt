@@ -46,9 +46,9 @@ import spam.blocker.util.Util.inRange
 import spam.blocker.util.hasFolderAccess
 import spam.blocker.util.toFolderDisplayName
 
-const val BUTTON_CORNER_RADIUS = 4
-const val BUTTON_H_PADDING = 12
-const val BUTTON_H = 26
+const val BUTTON_CORNER_RADIUS = 10
+const val BUTTON_H_PADDING = 14
+const val BUTTON_H = 32
 
 // The built-in Button is based on Surface, which has a minimal width as 48dp,
 //  as: minimumInteractiveComponentSize

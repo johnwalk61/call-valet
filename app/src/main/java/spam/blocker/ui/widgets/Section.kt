@@ -42,8 +42,8 @@ fun Section(
             modifier = M
                 .fillMaxWidth()
                 .padding(horizontal = horizontalPadding.dp)
-                .border(0.5.dp, bgColor.slightDiff(), shape = RoundedCornerShape(4.dp))
-                .padding(horizontal = 14.dp, vertical = 10.dp)
+                .border(0.5.dp, bgColor.slightDiff(), shape = RoundedCornerShape(14.dp))
+                .padding(horizontal = 16.dp, vertical = 12.dp)
                 .wrapContentHeight()
         ) {
             // Show expanded content

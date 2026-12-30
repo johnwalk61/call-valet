@@ -43,5 +43,9 @@ val Black1E1E1E = Color(0xff1E1E1E)
 val Black2d2d2d = Color(0xff2d2d2d)
 val RaisinBlack  = Color(0xff201f25)
 val LightMagenta = Color(0xffea86ff)
+val SilverLight = Color(0xffE6E8EC)
+val Midnight = Color(0xff14181D)
+val SkySoft = Color(0xff38BDF8)
+val TealSoft = Color(0xff2DD4BF)
 
 
