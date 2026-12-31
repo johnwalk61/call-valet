@@ -37,15 +37,16 @@ object AmcaBridge {
     private fun escape(value: String): String =
         value.replace("|", "%7C").replace("\n", "%0A").replace("\r", "")
 
-    /** AMCA PluginContract.Config.serialise() v8, kind=answer (one-shot). */
+    /** Walker Call Answer PluginContract.Config.serialise() v9, kind=answer (one-shot). */
     private fun answerConfig(
         delaySec: Int,
         longestSec: Int,
         greetingKind: String,
         greetingText: String,
         audioPath: String,
+        reason: String = "",
     ): String = listOf(
-        "8",
+        "9",
         "answer",
         "0", // revert
         "1", // mainOn (unused for answer kind)
@@ -64,6 +65,7 @@ object AmcaBridge {
         escape(""), // answerProfileId (custom fields above)
         escape(""), // callProfileId
         escape(""), // customGreetingId
+        escape(reason),
     ).joinToString("|")
 
     /** 2 seconds of silence, 48 kHz mono 16-bit WAV (AMCA decodes to 48 kHz PCM). */
@@ -134,6 +136,7 @@ object AmcaBridge {
         greetingText: String,
         audioPath: String,
         grantUri: Uri?,
+        reason: String = "",
     ) {
         val bundle = Bundle().apply {
             putString(
@@ -144,6 +147,7 @@ object AmcaBridge {
                     greetingKind = greetingKind,
                     greetingText = greetingText,
                     audioPath = audioPath,
+                    reason = reason,
                 )
             )
             putString(FIELD_BLURB, "Call Valet assistant")

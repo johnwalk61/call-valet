@@ -146,6 +146,23 @@ fun HistoryCard(
                 @Composable
                 fun SimAndTime(modifier: Modifier = Modifier) {
                     RowVCenterSpaced(2, modifier = modifier) {
+                        // Recording indicator: sits left of the time so it is
+                        // never clipped in the card corner.
+                        if (recording != null) {
+                            ResIcon16(
+                                R.drawable.ic_recording,
+                                color = C.infoBlue,
+                                modifier = M.padding(horizontal = 6.dp, vertical = 6.dp)
+                                    .clickable { playTrigger.value = true },
+                            )
+                            PopupDialog(
+                                trigger = playTrigger,
+                                popupSize = PopupSize(maxWidthPercentage = 0.9f, minWidthDp = 320, maxWidthDp = 1200),
+                            ) {
+                                RecordingPlayerCard(recording.uri)
+                            }
+                        }
+
                         if ((simCount >= 2 || forceShowSIM.value) && record.simSlot != null) {
                             SimCardIcon(
                                 record.simSlot,
@@ -209,22 +226,6 @@ fun HistoryCard(
                                 modifier = M.weight(1f)
                             )
 
-                            if (recording != null) {
-                                ResIcon16(
-                                    R.drawable.ic_recording,
-                                    color = C.infoBlue,
-                                    modifier = M.padding(horizontal = 2.dp).clickable { playTrigger.value = true },
-                                )
-                            }
-
-                            if (recording != null) {
-                                PopupDialog(
-                                    trigger = playTrigger,
-                                    popupSize = PopupSize(maxWidthPercentage = 0.9f, minWidthDp = 320, maxWidthDp = 1200),
-                                ) {
-                                    RecordingPlayerCard(recording.uri)
-                                }
-                            }
 
                             if (record.expanded) {
                                 SimAndTime()

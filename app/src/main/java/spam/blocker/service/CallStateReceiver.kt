@@ -78,7 +78,7 @@ class CallStateReceiver : BroadcastReceiver() {
                 grantUri = silentUri
             }
             logi("overflow answer: firing Walker Call Answer for still-ringing call")
-            AmcaBridge.fireAssistantAnswer(ctx, 120, greetingKind, greetingText, audioPath, grantUri)
+            AmcaBridge.fireAssistantAnswer(ctx, 120, greetingKind, greetingText, audioPath, grantUri, reason = "Overflow")
         }
     }
 

@@ -195,7 +195,7 @@ class CallScreeningService : CallScreeningService() {
         // (seconds) for Assistant; guard the hang-up default of 1s.
         val configured = r.hangUpDelay(ctx)
         val longestSec = if (configured >= 10) configured else 120
-        AmcaBridge.fireAssistantAnswer(ctx, longestSec, greetingKind, greetingText, audioPath, grantUri)
+        AmcaBridge.fireAssistantAnswer(ctx, longestSec, greetingKind, greetingText, audioPath, grantUri, reason = r.resultReasonStr(ctx))
     }
 
     override fun onScreenCall(details: Details) {
