@@ -134,7 +134,16 @@ class CallScreeningService : CallScreeningService() {
         logi("assistant answer via AM Call Assistant")
 
         val ctx = this
-        if (Util.isInCall(ctx)) {
+        // Fork: only Telecom's own view gates this. Util.isInCall also reads
+        // the device audio mode, which Walker Call Answer's daemon holds at
+        // MODE_IN_CALL after forcing it during a call; a stale hold made
+        // every screening look like a second call and reject to voicemail.
+        val telecomInCall = try {
+            getSystemService(TelecomManager::class.java)?.isInCall == true
+        } catch (_: Exception) {
+            false
+        }
+        if (telecomInCall) {
             reject(details)
             return
         }

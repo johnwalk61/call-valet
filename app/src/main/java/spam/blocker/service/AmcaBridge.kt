@@ -23,6 +23,7 @@ object AmcaBridge {
 
     const val AMCA_PACKAGE = "com.walker.callanswer"
 
+
     private const val ACTION_FIRE = "com.twofortyfouram.locale.intent.action.FIRE_SETTING"
     private const val EXTRA_BUNDLE = "com.twofortyfouram.locale.intent.extra.BUNDLE"
     private const val FIELD_CONFIG = "com.adiraimaji.amcallassistant.tasker.config"
