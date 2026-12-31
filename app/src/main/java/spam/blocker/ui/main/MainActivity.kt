@@ -62,6 +62,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         super.onCreate(savedInstanceState)
+        spam.blocker.service.AmcaBridge.clearHandled(this)
 
         if (BuildConfig.DEBUG) {
             debug(this)

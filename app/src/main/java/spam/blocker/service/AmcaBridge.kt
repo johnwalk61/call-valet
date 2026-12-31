@@ -4,7 +4,12 @@ import android.content.ClipData
 import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Context
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.Intent
+import com.walker.callvalet.R
 import android.net.Uri
 import android.os.Bundle
 import android.provider.MediaStore
@@ -31,6 +36,56 @@ object AmcaBridge {
 
     private const val SILENT_NAME = "callvalet-silent-greeting.wav"
     private const val SILENT_RELATIVE_PATH = "Music/CallValet"
+
+    // ---- "X calls handled" shade counter ---------------------------------
+    // One cumulative, low-importance notification (shade only, no popup),
+    // incremented on every Assistant fire and cleared when Call Valet is
+    // opened (MainActivity onCreate/onNewIntent via clearHandled).
+    const val HANDLED_CHANNEL_ID = "callvalet_handled"
+    const val HANDLED_NOTIF_ID = 77001
+    private const val HANDLED_PREFS = "callvalet_handled_counts"
+    private const val KEY_HANDLED_COUNT = "handled_count"
+
+    fun handledCount(context: Context): Int =
+        context.getSharedPreferences(HANDLED_PREFS, Context.MODE_PRIVATE)
+            .getInt(KEY_HANDLED_COUNT, 0)
+
+    fun noteHandled(context: Context) {
+        val prefs = context.getSharedPreferences(HANDLED_PREFS, Context.MODE_PRIVATE)
+        val count = prefs.getInt(KEY_HANDLED_COUNT, 0) + 1
+        prefs.edit().putInt(KEY_HANDLED_COUNT, count).apply()
+
+        val mgr = context.getSystemService(NotificationManager::class.java) ?: return
+        mgr.createNotificationChannel(
+            NotificationChannel(
+                HANDLED_CHANNEL_ID, "Calls handled", NotificationManager.IMPORTANCE_LOW
+            ).apply { setSound(null, null) }
+        )
+        val openIntent = Intent(context, spam.blocker.ui.main.MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }
+        val pending = PendingIntent.getActivity(
+            context, 0, openIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val text = if (count == 1) "1 call handled" else "$count calls handled"
+        val notification = Notification.Builder(context, HANDLED_CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_call)
+            .setContentTitle("Call Valet")
+            .setContentText(text)
+            .setStyle(Notification.BigTextStyle().bigText(text))
+            .setContentIntent(pending)
+            .setAutoCancel(true)
+            .setOnlyAlertOnce(true)
+            .build()
+        runCatching { mgr.notify(HANDLED_NOTIF_ID, notification) }
+    }
+
+    fun clearHandled(context: Context) {
+        context.getSharedPreferences(HANDLED_PREFS, Context.MODE_PRIVATE)
+            .edit().putInt(KEY_HANDLED_COUNT, 0).apply()
+        context.getSystemService(NotificationManager::class.java)?.cancel(HANDLED_NOTIF_ID)
+    }
 
     fun isInstalled(context: Context): Boolean =
         runCatching { context.packageManager.getPackageInfo(AMCA_PACKAGE, 0) }.isSuccess
@@ -163,5 +218,6 @@ object AmcaBridge {
             }
         }
         context.sendBroadcast(intent)
+        noteHandled(context)
     }
 }
