@@ -319,6 +319,9 @@ class CallScreeningService : CallScreeningService() {
         }
 
         private fun showSpamNotification(ctx: Context, r: ICheckResult, rawNumber: String) {
+            // Fork: Assistant interceptions are silent by design — no shade
+            // notification for calls Walker Call Answer took over.
+            if (r.getBlockType(ctx) == Def.BLOCK_TYPE_ASSISTANT) return
             // click the notification to launch this app
             val intent = Intent(ctx, NotificationTrampolineActivity::class.java).apply {
                 putExtra("type", "call")

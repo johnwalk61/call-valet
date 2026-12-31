@@ -17,6 +17,71 @@ import spam.blocker.util.spf
 class CallStateReceiver : BroadcastReceiver() {
     private var handler: Handler = Handler(Looper.getMainLooper())
 
+    companion object {
+        // Overflow answering: calls no Assistant rule took get handed to
+        // Walker Call Answer if still ringing after the configured delay.
+        // Static so the pending task survives per-broadcast receiver instances.
+        private val overflowHandler = Handler(Looper.getMainLooper())
+        private var overflowTask: Runnable? = null
+
+        private fun cancelOverflow() {
+            overflowTask?.let { overflowHandler.removeCallbacks(it) }
+            overflowTask = null
+        }
+
+        private fun scheduleOverflow(ctx: Context) {
+            val delaySec = spf.BlockType(ctx).overflowAnswerDelaySec
+            if (delaySec <= 0) return
+            cancelOverflow()
+            val task = Runnable {
+                overflowTask = null
+                fireOverflowAnswer(ctx.applicationContext)
+            }
+            overflowTask = task
+            overflowHandler.postDelayed(task, delaySec * 1000L)
+            logi("overflow answer scheduled in ${delaySec}s")
+        }
+
+        private fun fireOverflowAnswer(ctx: Context) {
+            if (!AmcaBridge.isInstalled(ctx)) {
+                logi("overflow answer: Walker Call Answer not installed")
+                return
+            }
+            val bt = spf.BlockType(ctx)
+            var greetingKind = "file"
+            var greetingText = ""
+            var audioPath = ""
+            var grantUri: android.net.Uri? = null
+            when (bt.assistantGreetingMode) {
+                1 -> {
+                    val text = bt.assistantGreetingText.trim()
+                    if (text.isNotEmpty()) {
+                        greetingKind = "text"
+                        greetingText = text
+                    }
+                }
+                2 -> {
+                    val uri = runCatching { android.net.Uri.parse(bt.assistantGreetingUri) }.getOrNull()
+                    if (uri != null && bt.assistantGreetingUri.isNotBlank()) {
+                        audioPath = uri.toString()
+                        grantUri = uri
+                    }
+                }
+            }
+            if (greetingKind == "file" && audioPath.isEmpty()) {
+                val silentUri = AmcaBridge.ensureSilentGreeting(ctx)
+                if (silentUri == null) {
+                    logi("overflow answer: silent greeting unavailable")
+                    return
+                }
+                audioPath = silentUri.toString()
+                grantUri = silentUri
+            }
+            logi("overflow answer: firing Walker Call Answer for still-ringing call")
+            AmcaBridge.fireAssistantAnswer(ctx, 120, greetingKind, greetingText, audioPath, grantUri)
+        }
+    }
+
     // Don't block calls that are not marked to block in CallScreenService.
     private fun shouldBlock(ctx: Context, currNumber: String): Boolean {
         // `numToBlock` and `lastCalledTime` are set in CallScreeningService,
@@ -58,11 +123,17 @@ class CallStateReceiver : BroadcastReceiver() {
                     val block = shouldBlock(ctx, currNumber)
                     if (block)
                         answerCall(ctx)
+
+                    // Overflow: if this call is still ringing after the
+                    // configured delay (user didn't answer, and no Assistant
+                    // rule took it instantly), hand it to Walker Call Answer.
+                    scheduleOverflow(ctx)
                 }
 
                 // This is triggered when a call is answered(in call)
                 TelephonyManager.EXTRA_STATE_OFFHOOK -> {
                     logi("IN CALL")
+                    cancelOverflow()
 
                     // 1. Dismiss the Caller ID window
                     if (spf.CallerID(ctx).isEnabled) {
@@ -95,6 +166,7 @@ class CallStateReceiver : BroadcastReceiver() {
                     // 2. When the call ends before the hang-up delay, kill the hang-up task,
                     //  to prevent killing any following calls by mistake.
                     handler.removeCallbacksAndMessages(null)
+                    cancelOverflow()
                 }
             }
         }

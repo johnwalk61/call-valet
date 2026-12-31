@@ -232,6 +232,31 @@ fun BlockType() {
             }
         )
 
+        // Overflow answering for calls no Assistant rule took.
+        val overflowSeconds = listOf(0, 10, 15, 20, 30, 60)
+        val overflowIdx = remember {
+            mutableIntStateOf(
+                overflowSeconds.indexOf(spf.overflowAnswerDelaySec).coerceAtLeast(0)
+            )
+        }
+        val overflowOptions = remember {
+            ctx.resources.getStringArray(R.array.assistant_overflow_list).mapIndexed { index, label ->
+                LabelItem(
+                    label = label,
+                    onClick = {
+                        overflowIdx.intValue = index
+                        spf.overflowAnswerDelaySec = overflowSeconds[index]
+                    }
+                )
+            }
+        }
+        LabeledRow(
+            R.string.assistant_overflow_title,
+            content = {
+                ComboBox(overflowOptions, overflowIdx.intValue)
+            }
+        )
+
         // Android sandboxes AMCA's prefs/channels, so Call Valet can't flip
         // its switches directly — these buttons open AMCA's exact settings.
         LabeledRow(

@@ -83,6 +83,7 @@
     <string name="assistant_greeting_set_message">Set message</string>
     <string name="assistant_amca_title">Walker Call Answer</string>
     <string name="grant_all_suite">Grant all rights</string>
+    <string name="assistant_overflow_title">Answer other calls after</string>
     <string name="assistant_requires_note">Requires Walker Call Answer — the Assistant block answers and records through it.</string>
     <string name="assistant_amca_notifications_btn">Notifications</string>
     <string name="assistant_amca_open_btn">Open</string>
@@ -121,4 +122,12 @@
         &emsp; If you want to record calls, install a call recording app and increase the delay accordingly.
         ]]>
     </string>
+    <string-array name="assistant_overflow_list">
+        <item>Off</item>
+        <item>10 seconds</item>
+        <item>15 seconds</item>
+        <item>20 seconds</item>
+        <item>30 seconds</item>
+        <item>60 seconds</item>
+    </string-array>
 </resources>

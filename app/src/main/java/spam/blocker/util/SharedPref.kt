@@ -370,6 +370,9 @@ class spf { // for namespace only
         var assistantGreetingMode by int("assistant_greeting_mode", 0)
         var assistantGreetingText by str("assistant_greeting_text")
         var assistantGreetingUri by str("assistant_greeting_uri")
+        // Overflow: answer other (non-Assistant-rule) calls after this many
+        // seconds of ringing; 0 = off.
+        var overflowAnswerDelaySec by int("overflow_answer_delay_sec", 15)
     }
 
     class Notification(ctx: Context) : SharedPref(ctx) {
