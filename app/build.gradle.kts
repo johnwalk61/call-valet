@@ -30,8 +30,8 @@ android {
     defaultConfig {
         minSdk = 29
         targetSdk = 36
-        versionCode = 6
-        versionName = "1.5.0"
+        versionCode = 7
+        versionName = "1.5.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -123,6 +123,8 @@ dependencies {
     implementation(libs.compose.activity) // for ComponentActivity
     implementation(libs.compose.material3) // for components like Scaffold, Surface
     implementation(libs.compose.ui)
+    implementation("dev.rikka.shizuku:api:13.1.5")
+    implementation("dev.rikka.shizuku:provider:13.1.5")
 
     // testing
     testImplementation(libs.junit.jupiter)

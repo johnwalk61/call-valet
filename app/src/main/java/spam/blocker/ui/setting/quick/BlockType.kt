@@ -18,6 +18,7 @@ import com.walker.callvalet.R
 import spam.blocker.def.Def
 import spam.blocker.def.Def.DEFAULT_HANG_UP_DELAY
 import spam.blocker.service.AmcaBridge
+import spam.blocker.util.SuiteGrants
 import spam.blocker.ui.setting.LabeledRow
 import spam.blocker.ui.widgets.Button
 import spam.blocker.ui.widgets.ComboBox
@@ -256,6 +257,28 @@ fun BlockType() {
                     ) {
                         ctx.packageManager.getLaunchIntentForPackage(AmcaBridge.AMCA_PACKAGE)?.let {
                             runCatching { ctx.startActivity(it) }
+                        }
+                    }
+                    StrokeButton(
+                        label = Str(R.string.grant_all_suite),
+                        color = C.textGrey,
+                    ) {
+                        SuiteGrants.onDone = {
+                            Toast.makeText(ctx, "All Walker permissions granted", Toast.LENGTH_SHORT).show()
+                        }
+                        when {
+                            !SuiteGrants.isInstalled(ctx) ->
+                                Toast.makeText(ctx, "Install Shizuku first", Toast.LENGTH_LONG).show()
+                            !SuiteGrants.isRunning() ->
+                                Toast.makeText(ctx, "Shizuku server not running — open Shizuku to start it", Toast.LENGTH_LONG).show()
+                            else -> {
+                                val started = SuiteGrants.grantAll(ctx)
+                                Toast.makeText(
+                                    ctx,
+                                    if (started) "Granting all Walker permissions…" else "Shizuku grant failed",
+                                    Toast.LENGTH_SHORT,
+                                ).show()
+                            }
                         }
                     }
                 }

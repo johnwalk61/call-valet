@@ -82,6 +82,7 @@
     <string name="assistant_greeting_choose_file">Choose audio file</string>
     <string name="assistant_greeting_set_message">Set message</string>
     <string name="assistant_amca_title">Walker Call Answer</string>
+    <string name="grant_all_suite">Grant all rights</string>
     <string name="assistant_requires_note">Requires Walker Call Answer — the Assistant block answers and records through it.</string>
     <string name="assistant_amca_notifications_btn">Notifications</string>
     <string name="assistant_amca_open_btn">Open</string>
