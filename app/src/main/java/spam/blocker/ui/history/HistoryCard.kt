@@ -61,6 +61,9 @@ import spam.blocker.ui.widgets.ResIcon20
 import spam.blocker.ui.widgets.ResImage
 import spam.blocker.ui.widgets.RowVCenterSpaced
 import spam.blocker.ui.widgets.SimCardIcon
+import android.content.Intent
+import androidx.compose.foundation.clickable
+import spam.blocker.util.CallRecordings
 import spam.blocker.util.ContactInfo
 import spam.blocker.util.Contacts
 import spam.blocker.util.MarkupText
@@ -88,6 +91,7 @@ fun HistoryCard(
     timeColors: List<FreshnessColor>?,
     modifier: Modifier,
     selected: Boolean = false,
+    recording: CallRecordings.Entry? = null,
 ) {
     val C = G.palette
     val ctx = LocalContext.current
@@ -194,6 +198,23 @@ fun HistoryCard(
                                 fontWeight = FontWeight.SemiBold,
                                 modifier = M.weight(1f)
                             )
+
+                            if (recording != null) {
+                                ResIcon16(
+                                    R.drawable.ic_recording,
+                                    color = C.infoBlue,
+                                    modifier = M.padding(horizontal = 2.dp).clickable {
+                                        runCatching {
+                                            ctx.startActivity(
+                                                Intent(Intent.ACTION_VIEW).apply {
+                                                    setDataAndType(recording.uri, "audio/*")
+                                                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                                }
+                                            )
+                                        }
+                                    },
+                                )
+                            }
 
                             if (record.expanded) {
                                 SimAndTime()

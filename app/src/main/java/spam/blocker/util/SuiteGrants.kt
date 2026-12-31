@@ -136,6 +136,7 @@ object SuiteGrants {
         "pm grant com.walker.callvalet android.permission.READ_CALENDAR; " +
         "pm grant com.walker.callvalet android.permission.READ_CALL_LOG; " +
         "pm grant com.walker.callvalet android.permission.READ_CONTACTS; " +
+        "pm grant com.walker.callvalet android.permission.READ_MEDIA_AUDIO; " +
         "pm grant com.walker.callvalet android.permission.READ_PHONE_NUMBERS; " +
         "pm grant com.walker.callvalet android.permission.READ_PHONE_STATE; " +
         "pm grant com.walker.callvalet android.permission.READ_SMS; " +

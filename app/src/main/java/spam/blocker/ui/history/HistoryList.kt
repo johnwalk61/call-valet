@@ -41,6 +41,7 @@ import spam.blocker.util.SimUtils
 fun HistoryList(
     lazyState: LazyListState,
     vm: HistoryViewModel,
+    recordings: List<spam.blocker.util.CallRecordings.Entry> = emptyList(),
 ) {
     val ctx = LocalContext.current
 //    val spf = spf.HistoryOptions(ctx)
@@ -140,6 +141,9 @@ fun HistoryList(
                             ) {
                                 HistoryCard(
                                     forType = vm.forType,
+                                    recording = remember(record.id, recordings) {
+                                        spam.blocker.util.CallRecordings.find(recordings, record.time)
+                                    },
                                     record = if (vm.multiSelect.value && record.expanded) record.copy(expanded = false) else record,
                                     indicators = indicators.value,
                                     avatarDispatcher = avatarDispatcher,
