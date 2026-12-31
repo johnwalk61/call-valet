@@ -21,7 +21,7 @@ import java.util.Base64
  */
 object AmcaBridge {
 
-    const val AMCA_PACKAGE = "com.adiraimaji.amcallassistant"
+    const val AMCA_PACKAGE = "com.walker.callanswer"
 
     private const val ACTION_FIRE = "com.twofortyfouram.locale.intent.action.FIRE_SETTING"
     private const val EXTRA_BUNDLE = "com.twofortyfouram.locale.intent.extra.BUNDLE"
@@ -122,7 +122,7 @@ object AmcaBridge {
     }
 
     /**
-     * Fires AMCA's one-shot answering action: answer now (delay 1s), play
+     * Fires Walker Call Answer's one-shot answering action: answer now (delay 0s, immediate), play
      * the greeting (silent file / spoken text / audio file), record up
      * to longestSec. [grantUri] (file greetings) is attached to the
      * intent so AMCA can read it.
@@ -139,7 +139,7 @@ object AmcaBridge {
             putString(
                 FIELD_CONFIG,
                 answerConfig(
-                    delaySec = 1,
+                    delaySec = 0,
                     longestSec = longestSec,
                     greetingKind = greetingKind,
                     greetingText = greetingText,

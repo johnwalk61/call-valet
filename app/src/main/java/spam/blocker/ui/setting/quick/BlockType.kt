@@ -261,6 +261,7 @@ fun BlockType() {
                 }
             }
         )
+        GreyLabel(Str(R.string.assistant_requires_note))
     }
 }
 

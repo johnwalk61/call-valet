@@ -46,7 +46,7 @@ import spam.blocker.util.UpdateCheck
 
 const val REPO = "https://github.com/johnwalk61/call-valet"
 const val UPSTREAM_REPO = "https://github.com/aj3423/SpamBlocker"
-const val AMCA_REPO = "https://github.com/adiraimaji/AMCallAssistant"
+const val AMCA_REPO = "https://github.com/johnwalk61/walker-call-answer"
 
 
 @Composable
@@ -104,11 +104,12 @@ fun About() {
                 val msg =
                     "<a href=\"https://github.com/johnwalk61/walker-climate/releases/latest\">Walker Climate</a> &emsp;" +
                             "<a href=\"https://github.com/johnwalk61/walker-capsule/releases/latest\">Walker Capsule</a> &emsp;" +
-                            "<a href=\"https://github.com/johnwalk61/frig-droid/releases/latest\">FrigDroid</a><br><br>" +
+                            "<a href=\"https://github.com/johnwalk61/frig-droid/releases/latest\">FrigDroid</a> &emsp;" +
+                            "<a href=\"https://github.com/johnwalk61/walker-call-answer/releases/latest\">Walker Call Answer</a><br><br>" +
                             "${ctx.resources.getString(R.string.version)}:<br>&emsp;${BuildConfig.VERSION_NAME}<br><br>" +
                             "${ctx.resources.getString(R.string.source_code)}:<br>&emsp;<a href=\"$REPO\">$REPO</a><br><br>" +
                             "Fork of <a href=\"$UPSTREAM_REPO\">SpamBlocker</a> by aj3423 (MIT).<br>" +
-                            "Assistant answering/recording by <a href=\"$AMCA_REPO\">AM Call Assistant</a> (Apache-2.0) when installed."
+                            "Assistant answering/recording by <a href=\"$AMCA_REPO\">Walker Call Answer</a> (Apache-2.0 fork of AM Call Assistant) when installed."
 
                 HtmlText(html = msg)
 

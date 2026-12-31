@@ -71,7 +71,7 @@
         <item>Hang Up</item>
         <item>Assistant</item>
     </string-array>
-    <string name="assistant_amca_missing">Install AM Call Assistant first</string>
+    <string name="assistant_amca_missing">Install Walker Call Answer first</string>
     <string-array name="assistant_greeting_list">
         <item>Silent</item>
         <item>Spoken message</item>
@@ -81,7 +81,8 @@
     <string name="assistant_greeting_hint">Message the caller hears</string>
     <string name="assistant_greeting_choose_file">Choose audio file</string>
     <string name="assistant_greeting_set_message">Set message</string>
-    <string name="assistant_amca_title">AM Call Assistant</string>
+    <string name="assistant_amca_title">Walker Call Answer</string>
+    <string name="assistant_requires_note">Requires Walker Call Answer — the Assistant block answers and records through it.</string>
     <string name="assistant_amca_notifications_btn">Notifications</string>
     <string name="assistant_amca_open_btn">Open</string>
     <string name="check_for_updates">Check for updates</string>
