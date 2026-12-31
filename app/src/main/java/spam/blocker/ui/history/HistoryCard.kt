@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -62,6 +63,14 @@ import spam.blocker.ui.widgets.ResImage
 import spam.blocker.ui.widgets.RowVCenterSpaced
 import spam.blocker.ui.widgets.SimCardIcon
 import android.content.Intent
+import android.media.AudioAttributes
+import android.media.MediaPlayer
+import android.media.audiofx.LoudnessEnhancer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Slider
+import androidx.compose.runtime.mutableIntStateOf
+import kotlinx.coroutines.delay
 import androidx.compose.foundation.clickable
 import spam.blocker.util.CallRecordings
 import spam.blocker.util.ContactInfo
@@ -109,6 +118,7 @@ fun HistoryCard(
             ) {
                 val r = remember(record.result, record.reason) { parseCheckResultFromDb(ctx, record.result, record.reason) }
                 var contact by remember(record.peer) { mutableStateOf<ContactInfo?>(null) }
+                val playTrigger = remember { mutableStateOf(false) }
                 var bmpAvatar by remember(record.peer) { mutableStateOf<Bitmap?>(null) }
                 LaunchedEffect(record.peer) {
                     val (found, avatar) = withContext(avatarDispatcher) {
@@ -203,17 +213,17 @@ fun HistoryCard(
                                 ResIcon16(
                                     R.drawable.ic_recording,
                                     color = C.infoBlue,
-                                    modifier = M.padding(horizontal = 2.dp).clickable {
-                                        runCatching {
-                                            ctx.startActivity(
-                                                Intent(Intent.ACTION_VIEW).apply {
-                                                    setDataAndType(recording.uri, "audio/*")
-                                                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                                                }
-                                            )
-                                        }
-                                    },
+                                    modifier = M.padding(horizontal = 2.dp).clickable { playTrigger.value = true },
                                 )
+                            }
+
+                            if (recording != null) {
+                                PopupDialog(
+                                    trigger = playTrigger,
+                                    popupSize = PopupSize(maxWidthPercentage = 0.9f, minWidthDp = 320, maxWidthDp = 1200),
+                                ) {
+                                    RecordingPlayerCard(recording.uri)
+                                }
                             }
 
                             if (record.expanded) {
@@ -385,6 +395,122 @@ fun HistoryCard(
                         .offset(x = (-4).dp, y = (-4).dp)
                 )
             }
+        }
+    }
+}
+
+/** In-app player for a Walker Call Answer recording, with optional volume boost. */
+@Composable
+private fun RecordingPlayerCard(uri: android.net.Uri) {
+    val ctx = LocalContext.current
+    var playing by remember { mutableStateOf(false) }
+    var prepared by remember { mutableStateOf(false) }
+    var positionMs by remember { mutableIntStateOf(0) }
+    var durationMs by remember { mutableIntStateOf(1) }
+    var boostOn by remember { mutableStateOf(true) }
+    var player by remember { mutableStateOf<MediaPlayer?>(null) }
+    var enhancer by remember { mutableStateOf<LoudnessEnhancer?>(null) }
+
+    DisposableEffect(uri) {
+        val mp = MediaPlayer().apply {
+            setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                    .build()
+            )
+            setDataSource(ctx, uri)
+            setOnPreparedListener {
+                prepared = true
+                durationMs = it.duration.coerceAtLeast(1)
+            }
+            setOnCompletionListener {
+                playing = false
+                positionMs = 0
+            }
+            prepareAsync()
+        }
+        player = mp
+        onDispose {
+            runCatching { mp.stop() }
+            mp.release()
+            runCatching { enhancer?.release() }
+        }
+    }
+
+    LaunchedEffect(boostOn, prepared) {
+        val mp = player ?: return@LaunchedEffect
+        if (boostOn && prepared) {
+            val e = enhancer ?: runCatching {
+                LoudnessEnhancer(mp.audioSessionId).also { enhancer = it }
+            }.getOrNull()
+            runCatching {
+                if (e != null) {
+                    val applied = listOf(2000, 1200, 600).any { gain ->
+                        runCatching { e.setTargetGain(gain); true }.getOrDefault(false)
+                    }
+                    if (applied) e.enabled = true
+                }
+            }
+        } else {
+            runCatching { enhancer?.enabled = false }
+        }
+    }
+
+    LaunchedEffect(playing) {
+        while (playing) {
+            player?.let { if (it.isPlaying) positionMs = it.currentPosition }
+            delay(250)
+        }
+    }
+
+    fun fmt(ms: Int): String = "%d:%02d".format(ms / 60000, (ms / 1000) % 60)
+
+    Column(
+        M.fillMaxWidth().padding(16.dp),
+        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+    ) {
+        Text("Call recording", fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+        RowVCenterSpaced(8) {
+            IconButton(
+                enabled = prepared,
+                onClick = {
+                    val mp = player ?: return@IconButton
+                    if (playing) {
+                        mp.pause()
+                        playing = false
+                    } else {
+                        mp.start()
+                        playing = true
+                    }
+                },
+            ) {
+                // Framework media drawables: always present, no new resources.
+                ResIcon(
+                    if (playing) android.R.drawable.ic_media_pause else android.R.drawable.ic_media_play,
+                )
+            }
+            Slider(
+                value = positionMs.toFloat(),
+                onValueChange = { value ->
+                    positionMs = value.toInt()
+                    runCatching { player?.seekTo(value.toInt()) }
+                },
+                valueRange = 0f..durationMs.toFloat(),
+                enabled = prepared,
+                modifier = M.weight(1f),
+            )
+        }
+        RowVCenterSpaced(4) {
+            Text(fmt(positionMs), fontSize = 13.sp)
+            Text(" / " + fmt(durationMs), fontSize = 13.sp)
+        }
+        RowVCenterSpaced(8) {
+            androidx.compose.material3.Switch(
+                checked = boostOn,
+                onCheckedChange = { boostOn = it },
+            )
+            Text("Boost volume", fontSize = 14.sp)
         }
     }
 }
