@@ -9,6 +9,8 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Intent
+import android.widget.Toast
+import spam.blocker.util.spf
 import com.walker.callvalet.R
 import android.net.Uri
 import android.os.Bundle
@@ -335,5 +337,11 @@ object AmcaBridge {
         }
         context.sendBroadcast(intent)
         noteHandled(context)
+        runCatching {
+            if (spf.BlockType(context).assistantToast) {
+                val message = if (reason.isNotBlank()) "Call intercepted: $reason" else "Call intercepted"
+                Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 }

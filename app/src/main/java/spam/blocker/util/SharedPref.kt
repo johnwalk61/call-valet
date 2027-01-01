@@ -373,6 +373,7 @@ class spf { // for namespace only
         // Overflow: answer other (non-Assistant-rule) calls after this many
         // seconds of ringing; 0 = off.
         var overflowAnswerDelaySec by int("overflow_answer_delay_sec", 15)
+        var assistantToast by bool("assistant_toast", false)
     }
 
     class Notification(ctx: Context) : SharedPref(ctx) {

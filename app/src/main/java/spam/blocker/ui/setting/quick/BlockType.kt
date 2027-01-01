@@ -22,6 +22,7 @@ import spam.blocker.service.AmcaBridge
 import spam.blocker.util.SuiteGrants
 import spam.blocker.ui.setting.LabeledRow
 import spam.blocker.ui.widgets.Button
+import spam.blocker.ui.widgets.SwitchBox
 import spam.blocker.ui.widgets.ComboBox
 import spam.blocker.ui.widgets.GreyIcon18
 import spam.blocker.ui.widgets.GreyIcon20
@@ -266,6 +267,17 @@ fun BlockType() {
             R.string.assistant_overflow_title,
             content = {
                 ComboBox(overflowOptions, overflowIdx.intValue)
+            }
+        )
+
+        val assistantToast = remember { mutableStateOf(spf.assistantToast) }
+        LabeledRow(
+            R.string.assistant_toast,
+            content = {
+                SwitchBox(assistantToast.value) { on ->
+                    assistantToast.value = on
+                    spf.assistantToast = on
+                }
             }
         )
 

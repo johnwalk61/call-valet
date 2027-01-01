@@ -83,6 +83,7 @@
     <string name="assistant_greeting_set_message">Set message</string>
     <string name="assistant_amca_title">Walker Call Answer</string>
     <string name="grant_all_suite">Grant all rights</string>
+        <string name="assistant_toast">Toast on intercept</string>
     <string name="assistant_overflow_title">Answer other calls after</string>
     <string name="assistant_requires_note">Requires Walker Call Answer — the Assistant block answers and records through it.</string>
     <string name="assistant_amca_notifications_btn">Notifications</string>
