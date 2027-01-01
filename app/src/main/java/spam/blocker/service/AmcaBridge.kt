@@ -13,7 +13,15 @@ import com.walker.callvalet.R
 import android.net.Uri
 import android.os.Bundle
 import android.provider.MediaStore
+import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.ByteArrayOutputStream
+import java.io.File
+import java.security.MessageDigest
 import java.util.Base64
 
 /**
@@ -85,6 +93,110 @@ object AmcaBridge {
         context.getSharedPreferences(HANDLED_PREFS, Context.MODE_PRIVATE)
             .edit().putInt(KEY_HANDLED_COUNT, 0).apply()
         context.getSystemService(NotificationManager::class.java)?.cancel(HANDLED_NOTIF_ID)
+    }
+
+    // ---- Prerecorded spoken greeting -------------------------------------
+    // The spoken greeting is synthesized here, in Call Valet, as soon as
+    // the text is entered (debounced in the settings UI) — so at fire time
+    // it is an audio file like any other, with no TTS latency on the call
+    // path. Keyed by a hash of the text so edits re-record.
+    private const val PRE_NAME = "callvalet-greeting.wav"
+    private const val PRE_PREFS = "callvalet_greeting_pre"
+    private const val KEY_PRE_HASH = "pre_hash"
+
+    private fun greetingHash(text: String): String =
+        MessageDigest.getInstance("SHA-256").digest(text.toByteArray(Charsets.UTF_8))
+            .joinToString("") { "%02x".format(it) }.take(16)
+
+    /** The prerecorded file for exactly this text, or null. */
+    fun prerecordedUriFor(context: Context, textRaw: String): Uri? {
+        val text = textRaw.trim()
+        if (text.isEmpty()) return null
+        val stored = context.getSharedPreferences(PRE_PREFS, Context.MODE_PRIVATE)
+            .getString(KEY_PRE_HASH, null)
+        if (stored != greetingHash(text)) return null
+        return findMediaByName(context, PRE_NAME)
+    }
+
+    private fun findMediaByName(context: Context, name: String): Uri? {
+        val collection = MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
+        return runCatching {
+            context.contentResolver.query(
+                collection,
+                arrayOf(MediaStore.Audio.Media._ID),
+                "${MediaStore.Audio.Media.DISPLAY_NAME} = ?",
+                arrayOf(name),
+                null,
+            )?.use { cursor ->
+                if (cursor.moveToFirst()) ContentUris.withAppendedId(collection, cursor.getLong(0)) else null
+            }
+        }.getOrNull()
+    }
+
+    /** Synthesizes [text] with the system TTS voice into MediaStore and
+     *  remembers its hash. No-op (returns the existing URI) if current. */
+    suspend fun prerecordGreetingText(context: Context, textRaw: String): Uri? =
+        withContext(Dispatchers.IO) {
+            val text = textRaw.trim()
+            if (text.isEmpty()) return@withContext null
+            prerecordedUriFor(context, text)?.let { return@withContext it }
+
+            val ready = CompletableDeferred<Boolean>()
+            val tts = TextToSpeech(context.applicationContext) { status ->
+                ready.complete(status == TextToSpeech.SUCCESS)
+            }
+            try {
+                if (withTimeoutOrNull(10_000) { ready.await() } != true) return@withContext null
+                val done = CompletableDeferred<Boolean>()
+                tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                    override fun onStart(id: String?) = Unit
+                    override fun onDone(id: String?) { done.complete(true) }
+                    @Deprecated("deprecated")
+                    override fun onError(id: String?) { done.complete(false) }
+                    override fun onError(id: String?, code: Int) { done.complete(false) }
+                })
+                val wav = File(context.cacheDir, "callvalet-greeting-tts.wav")
+                val started = tts.synthesizeToFile(text, null, wav, "callvalet-greeting") ==
+                    TextToSpeech.SUCCESS
+                if (!started) return@withContext null
+                if (withTimeoutOrNull(20_000) { done.await() } != true) return@withContext null
+                val bytes = wav.readBytes()
+                if (bytes.isEmpty()) return@withContext null
+                val uri = writeMediaAudio(context, PRE_NAME, "audio/x-wav", bytes)
+                if (uri != null) {
+                    context.getSharedPreferences(PRE_PREFS, Context.MODE_PRIVATE)
+                        .edit().putString(KEY_PRE_HASH, greetingHash(text)).apply()
+                }
+                uri
+            } finally {
+                runCatching { tts.shutdown() }
+            }
+        }
+
+    /** Writes [bytes] as Music/CallValet/<name>, replacing any existing copy. */
+    private fun writeMediaAudio(context: Context, name: String, mime: String, bytes: ByteArray): Uri? {
+        val collection = MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
+        findMediaByName(context, name)?.let { existing ->
+            val written = runCatching {
+                context.contentResolver.openOutputStream(existing, "wt")?.use { it.write(bytes) }
+                true
+            }.getOrDefault(false)
+            if (written) return existing
+        }
+        val values = ContentValues().apply {
+            put(MediaStore.Audio.Media.DISPLAY_NAME, name)
+            put(MediaStore.Audio.Media.MIME_TYPE, mime)
+            put(MediaStore.Audio.Media.RELATIVE_PATH, SILENT_RELATIVE_PATH)
+            put(MediaStore.Audio.Media.IS_PENDING, 1)
+        }
+        val uri = runCatching { context.contentResolver.insert(collection, values) }.getOrNull()
+            ?: return null
+        return runCatching {
+            context.contentResolver.openOutputStream(uri)?.use { it.write(bytes) }
+            val done = ContentValues().apply { put(MediaStore.Audio.Media.IS_PENDING, 0) }
+            context.contentResolver.update(uri, done, null, null)
+            uri
+        }.getOrNull()
     }
 
     fun isInstalled(context: Context): Boolean =
@@ -212,7 +324,11 @@ object AmcaBridge {
             setPackage(AMCA_PACKAGE)
             putExtra(EXTRA_BUNDLE, bundle)
             if (grantUri != null) {
-                data = grantUri
+                // No intent.data: with a data URI set, system delivery to a
+                // manifest receiver whose filter declares no data scheme is
+                // silently dropped (measured 2026-12-31: file-mode greetings
+                // never arrived). The ClipData alone carries the URI grant;
+                // the receiver reads the path from the config string.
                 clipData = ClipData.newUri(context.contentResolver, "Call Valet greeting", grantUri)
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }

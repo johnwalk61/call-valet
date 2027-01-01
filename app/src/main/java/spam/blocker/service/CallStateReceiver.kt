@@ -56,8 +56,15 @@ class CallStateReceiver : BroadcastReceiver() {
                 1 -> {
                     val text = bt.assistantGreetingText.trim()
                     if (text.isNotEmpty()) {
-                        greetingKind = "text"
                         greetingText = text
+                        val pre = AmcaBridge.prerecordedUriFor(ctx, text)
+                        if (pre != null) {
+                            audioPath = pre.toString()
+                            grantUri = pre
+                        } else {
+                            greetingKind = "text"
+                            greetingText = text
+                        }
                     }
                 }
                 2 -> {

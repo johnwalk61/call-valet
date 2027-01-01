@@ -163,8 +163,17 @@ class CallScreeningService : CallScreeningService() {
             1 -> {
                 val text = bt.assistantGreetingText.trim()
                 if (text.isNotEmpty()) {
-                    greetingKind = "text"
+                    // Prerecorded at entry time: an audio file fires with no
+                    // synthesis latency on the call path (see AmcaBridge).
                     greetingText = text
+                    val pre = AmcaBridge.prerecordedUriFor(ctx, text)
+                    if (pre != null) {
+                        audioPath = pre.toString()
+                        grantUri = pre
+                    } else {
+                        greetingKind = "text"
+                        greetingText = text
+                    }
                 }
             }
             2 -> {

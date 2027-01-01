@@ -5,6 +5,7 @@ import android.provider.Settings
 import android.net.Uri
 import android.widget.Toast
 import androidx.compose.runtime.Composable
+import kotlinx.coroutines.delay
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableIntState
 import androidx.compose.runtime.MutableState
@@ -161,6 +162,17 @@ fun BlockType() {
     if (selected.intValue == Def.BLOCK_TYPE_ASSISTANT) {
         val greetingMode = remember { mutableIntStateOf(spf.assistantGreetingMode) }
         val greetingText = remember { mutableStateOf(spf.assistantGreetingText) }
+        // Prerecord the spoken greeting as soon as entry settles (debounced):
+        // at call time it fires as an audio file with no synthesis latency.
+        LaunchedEffect(greetingText.value, greetingMode.intValue) {
+            if (greetingMode.intValue == 1) {
+                delay(900)
+                val entered = greetingText.value.trim()
+                if (entered.isNotEmpty()) {
+                    AmcaBridge.prerecordGreetingText(ctx, entered)
+                }
+            }
+        }
         val greetingUri = remember { mutableStateOf(spf.assistantGreetingUri) }
         val greetingOptions = remember {
             ctx.resources.getStringArray(R.array.assistant_greeting_list).mapIndexed { index, label ->
