@@ -1,6 +1,7 @@
 package spam.blocker.util
 
 import android.content.Context
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Spacer
@@ -49,6 +50,8 @@ class PermissionChain() {
 
     private lateinit var popupTrigger: MutableState<Boolean>
 
+    private lateinit var shizukuTrigger: MutableState<Boolean>
+
     // Prepare UI elements, initialized once in MainActivity
     @Composable
     fun Compose() {
@@ -56,6 +59,56 @@ class PermissionChain() {
         val ctx = LocalContext.current
 
         popupTrigger = remember { mutableStateOf(false) }
+        shizukuTrigger = remember { mutableStateOf(false) }
+        if (shizukuTrigger.value) {
+            PopupDialog(
+                trigger = shizukuTrigger,
+                content = {
+                    HtmlText(
+                        "Grant all Walker permissions via Shizuku first?\n\n" +
+                            "If Shizuku is not running, open it once to start its server, then tap Grant. You can also continue manually.",
+                        color = G.palette.textGrey,
+                    )
+                },
+                buttons = {
+                    GreyButton("Manually") {
+                        shizukuTrigger.value = false
+                        checkNext(ctx)
+                    }
+                    Spacer(modifier = M.width(10.dp))
+
+                    StrokeButton("Grant via Shizuku", C.teal200) {
+                        when {
+                            !SuiteGrants.isInstalled(ctx) -> {
+                                Toast.makeText(ctx, "Install Shizuku first", Toast.LENGTH_LONG).show()
+                                shizukuTrigger.value = false
+                                checkNext(ctx)
+                            }
+                            !SuiteGrants.isRunning() -> {
+                                Toast.makeText(ctx, "Shizuku server not running — open Shizuku to start it", Toast.LENGTH_LONG).show()
+                                shizukuTrigger.value = false
+                                checkNext(ctx)
+                            }
+                            else -> {
+                                val prevDone = SuiteGrants.onDone
+                                SuiteGrants.onDone = {
+                                    SuiteGrants.onDone = prevDone
+                                    shizukuTrigger.value = false
+                                    checkNext(ctx)
+                                }
+                                val started = SuiteGrants.grantAll(ctx)
+                                if (!started) {
+                                    SuiteGrants.onDone = prevDone
+                                    Toast.makeText(ctx, "Shizuku grant failed", Toast.LENGTH_SHORT).show()
+                                    shizukuTrigger.value = false
+                                    checkNext(ctx)
+                                }
+                            }
+                        }
+                    }
+                }
+            )
+        }
         if (popupTrigger.value) {
             PopupDialog(
                 trigger = popupTrigger,
@@ -137,7 +190,14 @@ class PermissionChain() {
     ) {
         this.onResult = onResult
         currList = ArrayList(permissions) // make a copy
-        checkNext(ctx)
+        // Offer the Shizuku suite grant first (once ever); the manual
+        // chain below remains the fallback.
+        val firstOffer = doOnce(ctx, "shizuku_first_offer") {
+            if (SuiteGrants.isInstalled(ctx)) shizukuTrigger.value = true
+        }
+        if (!firstOffer || !SuiteGrants.isInstalled(ctx)) {
+            checkNext(ctx)
+        }
     }
 
     private fun checkNext(ctx: Context) {
